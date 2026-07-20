@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Mouvement{% endblock %}
+{% block header %}{{ title }}{% endblock %}
+{% block content %}
+<div class="bg-white shadow rounded p-5">
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <!-- Produit (nom libre) -->
+    <div>
+      {{ form.product_name.label_tag }}
+      {{ form.product_name }}
+      {% if form.product_name.help_text %}
+        <p class="text-gray-500 text-xs">{{ form.product_name.help_text }}</p>
+      {% endif %}
+      {{ form.product_name.errors }}
+    </div>
+
+    <!-- Type de mouvement -->
+    <div>
+      {{ form.movement_type.label_tag }}
+      {{ form.movement_type }}
+      {% if form.movement_type.help_text %}
+        <p class="text-gray-500 text-xs">{{ form.movement_type.help_text }}</p>
+      {% endif %}
+      {{ form.movement_type.errors }}
+    </div>
+
+    <!-- Quantité -->
+    <div>
+      {{ form.quantity.label_tag }}
+      {{ form.quantity }}
+      {{ form.quantity.errors }}
+    </div>
+
+    <!-- Poids unitaire (kg) lors du mouvement -->
+    <div>
+      {{ form.unit_weight_kg.label_tag }}
+      {{ form.unit_weight_kg }}
+      {% if form.unit_weight_kg.help_text %}
+        <p class="text-gray-500 text-xs">{{ form.unit_weight_kg.help_text }}</p>
+      {% endif %}
+      {{ form.unit_weight_kg.errors }}
+    </div>
+
+    <!-- Note -->
+    <div>
+      {{ form.note.label_tag }}
+      {{ form.note }}
+      {{ form.note.errors }}
+    </div>
+
+    <!-- Lot existant -->
+    <div>
+      {{ form.batch.label_tag }}
+      {{ form.batch }}
+      {{ form.batch.errors }}
+    </div>
+
+    <!-- Nouveau lot -->
+    <div class="mt-4 border-t pt-4">
+      {{ form.new_batch_code.label_tag }}
+      {{ form.new_batch_code }}
+      {% if form.new_batch_code.help_text %}
+        <p class="text-gray-500 text-xs">{{ form.new_batch_code.help_text }}</p>
+      {% endif %}
+      {{ form.new_batch_code.errors }}
+    </div>
+
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+      Enregistrer le mouvement
+    </button>
+  </form>
+</div>
+{% endblock %}

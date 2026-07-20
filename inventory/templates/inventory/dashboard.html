@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+{% block header %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+  <div class="bg-white shadow rounded p-5">
+    <p class="text-sm text-gray-500">Stock total</p>
+    <p class="text-2xl font-semibold text-blue-700">{{ total_stock }}</p>
+  </div>
+  <div class="bg-white shadow rounded p-5">
+    <p class="text-sm text-gray-500">Entrées</p>
+    <p class="text-2xl font-semibold text-green-700">{{ total_in }}</p>
+  </div>
+  <div class="bg-white shadow rounded p-5">
+    <p class="text-sm text-gray-500">Sorties</p>
+    <p class="text-2xl font-semibold text-indigo-700">{{ total_out }}</p>
+  </div>
+  <div class="bg-white shadow rounded p-5">
+    <p class="text-sm text-gray-500">Périmé</p>
+    <p class="text-2xl font-semibold text-red-700">{{ total_exp }}</p>
+  </div>
+</div>
+
+<div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="bg-white shadow rounded p-5">
+    <h2 class="text-lg font-semibold text-blue-700 mb-2">Historique des mouvements (derniers éléments)</h2>
+    <canvas id="movementsChart" height="120"></canvas>
+  </div>
+  <div class="bg-white shadow rounded p-5">
+    <h2 class="text-lg font-semibold text-blue-700 mb-2">Alertes</h2>
+    <ul class="space-y-2">
+      {% for a in alerts %}
+        <li class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>
+          {{ a.message }} — {{ a.product.name }} ({{ a.product.sku }})
+          <a href="{% url 'alert_resolve' a.pk %}" class="ml-auto text-blue-600 hover:underline">Résoudre</a>
+        </li>
+      {% empty %}
+        <li>Aucune alerte.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const ctx = document.getElementById('movementsChart').getContext('2d');
+  // Simple dataset global: total entrées/sorties/périmé sur l'ensemble
+  const data = {
+    labels: ['Entrées', 'Sorties', 'Périmé'],
+    datasets: [{
+      label: 'Quantités',
+      data: [{{ total_in }}, {{ total_out }}, {{ total_exp }}],
+      backgroundColor: ['#10b981', '#6366f1', '#ef4444']
+    }]
+  };
+  new Chart(ctx, { type: 'bar', data, options: { responsive: true, plugins: { legend: { display: false } } } });
+});
+</script>
+{% endblock %}

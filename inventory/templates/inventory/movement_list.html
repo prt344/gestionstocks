@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Mouvements{% endblock %}
+{% block header %}Historique des mouvements{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-4">
+  <h1 class="text-xl font-semibold text-blue-700">Historique des mouvements</h1>
+  <a href="{% url 'movement_create' %}" 
+     class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+    + Nouveau mouvement
+  </a>
+</div>
+
+<div class="bg-white shadow rounded p-5">
+  <table class="min-w-full text-sm border-collapse">
+    <thead>
+      <tr class="bg-blue-600 text-white">
+        <th class="p-2 text-left">Produit</th>
+        <th class="p-2 text-left">Type de mouvement</th>
+        <th class="p-2 text-left">Quantité</th>
+        <th class="p-2 text-left">Lot</th>
+        <th class="p-2 text-left">Date</th>
+        <th class="p-2 text-left">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in movements %}
+      <tr class="border-b hover:bg-gray-50">
+        <td class="p-2">{{ m.product.name }} ({{ m.product.sku }})</td>
+        <td class="p-2">
+          <span class="px-2 py-1 rounded font-semibold
+            {% if m.movement_type == 'IN' %}
+              bg-green-100 text-green-700
+            {% elif m.movement_type == 'OUT' %}
+              bg-yellow-100 text-yellow-700
+            {% elif m.movement_type == 'EXP' %}
+              bg-red-100 text-red-700
+            {% endif %}
+          ">
+            {{ m.get_movement_type_display }}
+          </span>
+        </td>
+        <td class="p-2">{{ m.quantity }}</td>
+        <td class="p-2">{{ m.batch|default:'-' }}</td>
+        <td class="p-2">{{ m.created_at|date:"d/m/Y H:i" }}</td>
+        <td class="p-2">
+          <form method="post" action="{% url 'movement_delete' m.pk %}" 
+                onsubmit="return confirm('Voulez-vous vraiment supprimer ce mouvement ?')">
+            {% csrf_token %}
+            <button class="text-red-600 hover:underline" type="submit">🗑️ Supprimer</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td class="p-2 text-center text-gray-500" colspan="6">Aucun mouvement enregistré.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

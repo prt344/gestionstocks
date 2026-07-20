@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Détail produit{% endblock %}
+{% block header %}{{ product.name }} — {{ product.sku }}{% endblock %}
+{% block content %}
+<div class="flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'product_update' product.pk %}" class="bg-blue-600 text-white px-3 py-2 rounded">Modifier</a>
+  <a href="{% url 'batch_create' %}" class="bg-green-600 text-white px-3 py-2 rounded">Réception (Lot)</a>
+  <a href="{% url 'movement_create' %}" class="bg-indigo-600 text-white px-3 py-2 rounded">Nouveau mouvement</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="bg-white shadow rounded p-5">
+    <h2 class="text-lg font-semibold text-blue-700 mb-2">Stock</h2>
+    <p>
+      <span class="font-medium">Unité :</span> {{ product.get_unit_display }} ({{ product.unit_weight_kg }} kg)
+    </p>
+    <p>
+      <span class="font-medium">Stock actuel :</span>
+      <span class="px-2 py-1 rounded 
+        {% if product.current_stock < product.min_stock %}
+          bg-red-100 text-red-700
+        {% else %}
+          bg-green-100 text-green-700
+        {% endif %}">
+        {{ product.current_stock }}
+      </span>
+    </p>
+  </div>
+
+  <div class="bg-white shadow rounded p-5">
+    <h2 class="text-lg font-semibold text-blue-700 mb-2">Lots</h2>
+    <ul class="space-y-2">
+      {% for b in batches %}
+        <li class="border rounded p-2">
+          <span class="font-medium">Réception :</span> {{ b.received_at }} —
+          <span class="font-medium">Qté :</span> {{ b.quantity }} —
+          <span class="font-medium">Expire :</span> {{ b.expires_at|default:'N/A' }}
+        </li>
+      {% empty %}
+        <li>Aucun lot.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="mt-6 bg-white shadow rounded p-5">
+  <h2 class="text-lg font-semibold text-blue-700 mb-2">Mouvements</h2>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="bg-blue-600 text-white">
+          <th class="p-2 text-left">Type</th>
+          <th class="p-2 text-left">Qté</th>
+          <th class="p-2 text-left">Poids (kg)</th>
+          <th class="p-2 text-left">Lot</th>
+          <th class="p-2 text-left">Date</th>
+          <th class="p-2 text-left">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in movements %}
+        <tr class="border-b">
+          <td class="p-2">{{ m.get_movement_type_display }}</td>
+          <td class="p-2">{{ m.quantity }}</td>
+          <td class="p-2">{{ m.unit_weight_kg|default:product.unit_weight_kg }}</td>
+          <td class="p-2">{{ m.batch|default:'-' }}</td>
+          <td class="p-2">{{ m.created_at }}</td>
+          <td class="p-2">{{ m.note }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="p-2" colspan="6">Aucun mouvement.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

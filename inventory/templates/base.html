@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}StockManager Pro{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body class="bg-gray-50 text-gray-900">
+<div class="min-h-screen flex">
+  <aside class="w-64 bg-white border-r border-gray-200">
+    <div class="px-6 py-5">
+      <a href="{% url 'dashboard' %}" class="text-2xl font-bold text-blue-600">StockManager</a>
+    </div>
+    <nav class="px-2 space-y-1">
+      <a href="{% url 'dashboard' %}" class="block px-4 py-2 rounded hover:bg-blue-50 text-blue-700">Tableau de bord</a>
+      <a href="{% url 'product_list' %}" class="block px-4 py-2 rounded hover:bg-blue-50">Produits</a>
+      <a href="{% url 'movement_list' %}" class="block px-4 py-2 rounded hover:bg-blue-50">Mouvements</a>
+    </nav>
+  </aside>
+
+  <div class="flex-1">
+    <header class="bg-white border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <h1 class="text-xl font-semibold text-blue-700">{% block header %}{% endblock %}</h1>
+        <div class="flex items-center gap-3">
+          <span class="text-sm text-gray-600">Connecté</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-6">
+      {% if messages %}
+      <div x-data="{show:true}" class="mb-4">
+        {% for message in messages %}
+        <div x-show="show" class="p-3 rounded bg-blue-50 text-blue-800 border border-blue-200 mb-2">
+          {{ message }}
+          <button class="float-right text-blue-700" @click="show=false">×</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>
